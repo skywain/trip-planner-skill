@@ -57,11 +57,18 @@
    "note": "Every row in the cache was 2 stops. Also price the obvious 1-stop shape by hand — BER→FRA→MEX on Lufthansa — before you buy; the scanner did not surface it."
   },
   {
-   "item": "Mexico City hotel, 28 Oct – 1 Nov and 5–6 Nov (Roma Norte / Condesa)",
+   "item": "Mexico City hotel, 28 Oct – 1 Nov (4 nights, Roma Norte / Condesa)",
    "deadline": "4–6 weeks out; re-shop 2–3 weeks before travel",
    "price": "€100–160/night for two",
    "link": "https://www.booking.com/searchresults.html?ss=Roma%20Norte%2C%20Mexico%20City&checkin=2026-10-28&checkout=2026-11-01&group_adults=2&no_rooms=1",
-   "note": "Book the 5–6 Nov night as a separate reservation in the same hotel if you can — the same front desk on the way out is worth more than €10 of savings when you are leaving at 15:30 with luggage."
+   "note": "Ask for 5–6 Nov in the same message — that night is its own reservation, next row."
+  },
+  {
+   "item": "Mexico City hotel, 5–6 Nov (the last night, a separate reservation)",
+   "deadline": "4–6 weeks out; re-shop 2–3 weeks before travel",
+   "price": "€100–160/night for two",
+   "link": "https://www.booking.com/searchresults.html?ss=Roma%20Norte%2C%20Mexico%20City&checkin=2026-11-05&checkout=2026-11-06&group_adults=2&no_rooms=1",
+   "note": "The same hotel if you can — the same front desk on the way out is worth more than €10 of savings when you are leaving at 15:30 with luggage."
   },
   {
    "item": "Tlacolula valley small-group tour, Wed 4 Nov (Tule · Teotitlán del Valle · Mitla · mezcal palenque)",
@@ -1407,9 +1414,9 @@
  ],
  "hotels": [
   {
-   "base": "Mexico City · 4 nights (28 Oct – 1 Nov) + 1 night (5–6 Nov)",
+   "base": "Mexico City · 4 nights (28 Oct – 1 Nov)",
    "area": "Roma Norte (first choice) or Condesa",
-   "why": "Walkable, tree-lined, lit and busy until late, so no evening on this trip needs a dark walk · Metro L1 at Insurgentes puts the Centro Histórico 30 minutes away without a change · the restaurant density means the two nights you come home late still have dinner · it is 20 minutes from the Anthropology museum on the last morning and roughly equidistant from Coyoacán and the airport",
+   "why": "Walkable, tree-lined, lit and busy until late, so no evening on this trip needs a dark walk · Metro L1 at Insurgentes puts the Centro Histórico 30 minutes away without a change · the restaurant density means the two nights you come home late still have dinner · it is roughly equidistant from Coyoacán and the airport",
    "options": [
     {
      "name": "Boutique tier (Casa Decu / Ignacia Guest House / Nima Local House class)",
@@ -1441,6 +1448,23 @@
     }
    ],
    "note": "⚠️ This is the hard one. Muertos-week guides say Oaxaca is booked out months ahead and rates run 2–3× normal on 31 Oct – 2 Nov. Booking in August, expect thin availability in the centro — take Jalatlaco or a posada a few blocks out rather than waiting for a Zócalo room that is not coming back."
+  },
+  {
+   "base": "Mexico City · 1 night (5–6 Nov)",
+   "area": "Roma Norte or Condesa",
+   "why": "The same hotel if it has the night: the bags go back to a front desk you already know, and you leave from it at 15:30 on 6 Nov · the Anthropology museum is 20 minutes away for the last morning",
+   "options": [
+    {
+     "name": "Boutique tier (Casa Decu / Ignacia Guest House / Nima Local House class)",
+     "band": "€150–230/night for two",
+     "link": "https://www.booking.com/searchresults.html?ss=Roma%20Norte%2C%20Mexico%20City&checkin=2026-11-05&checkout=2026-11-06&group_adults=2&no_rooms=1"
+    },
+    {
+     "name": "Mid-range tier (La Valise-adjacent guesthouses, Stara Hamburgo, Hotel MX Condesa class)",
+     "band": "€100–160/night for two",
+     "link": "https://www.google.com/travel/hotels/Roma%20Norte?q=Roma%20Norte%20hotels&checkin=2026-11-05&checkout=2026-11-06"
+    }
+   ]
   }
  ],
  "budget": [
