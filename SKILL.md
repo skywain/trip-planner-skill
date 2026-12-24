@@ -276,7 +276,8 @@ Gates — these decide pass/fail and do not move into the reference file:
 
 ## Phase 5 — Hotels
 
-Per base: pick 1-2 neighborhoods with reasons (near the rail hub actually used, safe
+One `hotels[]` row per stay — a return visit is its own row, with its own dates. Per
+base: pick 1-2 neighborhoods with reasons (near the rail hub actually used, safe
 after dark, luggage-friendly), in the lodging type and band from `prefs.lodging`
 (default mid-range hotel; a ryokan/onsen or B&B habit changes which properties you list). Browser spot-check Google Hotels/Booking with the real
 dates for a price band, then list 2-3 concrete properties: name, area, band per night,
@@ -329,7 +330,9 @@ Gates — these decide pass/fail and do not move into the reference file:
   or the page in a browser was actually looked at — none available → say so in the
   summary.
 - **`plan.geo.json` stays the single editable source**: a later "move day 3 to Nara"
-  is a JSON edit plus geocode → check → links → kml → render, never a rewrite.
+  is a JSON edit plus geocode → check → links → kml → plan_lint → render, never a
+  rewrite; one that moves a night also re-dates its hotel links (phase-6-assemble.md
+  §Deliver).
 - **Cover title** comes from references/cover-titles.md — never a literal placeholder,
   never a blacklisted cliché.
 

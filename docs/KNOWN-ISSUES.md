@@ -717,10 +717,11 @@ and a check; this entry now lists what each check still cannot see.**
   `meta.review` (mode, three or more distinct lenses with notes, the findings; its
   counts checked against every review clause present), the driving card read per
   legality line (verdict right after the label · desk part · as-of), and the explicit
-  `"refundable": false` flag as a review trigger. Every check fires only where its key
-  is present, so the eight example plans keep their lint results; `examples/fixtures/`
-  carries one bad plan per check (`bad/`, default mode) and a `strict/` folder for the
-  `--strict`-only checks — one clean plan and nine bad (output-template.md
+  `"refundable": false` flag as a review trigger. The default-mode checks fire only where
+  their key is present, so the eight example plans keep their default results (under
+  `--strict` each gains one FAIL in 2026-12: hotels rows, no `overnight_base_id`); `examples/fixtures/`
+  carries one bad plan per check (`bad/`, default mode) and a `strict/` folder run
+  with `--strict` — one clean plan and the bad ones beside it (output-template.md
   defines each field).
 - **What the gates still cannot see** — (1) a `prefs.must_see` entry with a `view` needs
   a `must` sub-stop with `view` and `stand` on a matching row — the gate checks they are
@@ -738,13 +739,19 @@ and a check; this entry now lists what each check still cannot see.**
   line's parts, not the source behind them; under `--strict` a card whose every verdict
   is not legal / unverified while a stop carries `driver: self` needs a `decisions[]`
   row naming self-drive / 自驾 — a keyword test on a recorded line, judged per
-  jurisdiction (the text before the line's first " · ").
+  jurisdiction (the text before the line's first " · "); (6) `overnight_base_id`
+  (2026-12) is compared only with the stay dates in the hotel links: a row whose links
+  carry none, or spell them in a way `plan_lint.py` does not read (its docstring lists
+  the forms), is not compared; a hotels row that covers two places looks like one; a day
+  rewritten under its old date with neither the id nor the links touched is stale in
+  silence; and a hotel night written `"none"` gets a WARN only when a dated link books
+  it — a stay whose row was never written, or a late landing booked a day late, passes.
 - **Workaround** — before trusting a plan with bookings that cannot be undone, read
   `meta.review`'s findings and lens notes (not just the counts) and the driving card's
   sources; on the road run `plan_lint.py plan.geo.json --strict --asof <today>` so the
   hours window reaches the days ahead.
 - **Source** — `scripts/plan_lint.py` → `check_hours`, `check_decision_points`,
-  `check_stops`, `check_driving_card`, `check_review`, `must_see_hit` and the `--asof`
+  `check_stops`, `check_overnight`, `check_driving_card`, `check_review`, `must_see_hit` and the `--asof`
   window block in `main()`; `scripts/route_tools.py` → `cmd_ics`. **Status:** partly
   resolved (2026-10, round 2) — still open: a trigger for `decision_points`, the
   on-trip spacing, a must-see whose draw is a picture but whose entry carries no `view` (Roadmap 8).

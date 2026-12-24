@@ -19,6 +19,12 @@ Assemble per references/output-template.md: overview → decisions made for the 
 booking checklist → flights/intercity table → day-by-day cards → hotels → budget
 rollup → country brief.
 
+Once `hotels[]` is final, link the nights in one pass (a plan with no hotels row skips
+this): an `id` on every row, then `overnight_base_id` right after `city` on **every**
+day, the last one included — the row slept in on the night that starts that day, or
+`"none"` (output-template.md §Top-level plan skeleton). Read it off the day's last rows,
+not off the city name.
+
 ## Cover title
 
 **Cover title (bilingual)**: when the deliverable is a rendered page, pick or adapt a
@@ -77,6 +83,7 @@ portal renders neither — on portal the chat summary carries it):
   from a source into a zh plan gets translated, not shipped. Proper nouns stay in
   their native form with a gloss where useful (浅草寺 Sensō-ji); machine fields are
   exempt (`stops[].query` and `sub_stops[].query` stay geocoder-friendly;
+  `hotels[].id` and `overnight_base_id`, `"none"` included, are never translated;
   `kind`/`tag`/`verify`/`driver` keep their English enum words, and so do the
   `confirmed` prefixes `in writing` / `pending`, the `hours` literals `unverified` /
   `open access` and `meta.review`'s `mode` / `lens` — the lint and the renderers read
@@ -160,7 +167,10 @@ words. The plain
 resort if the theme renderer still fails after one honest fix attempt (then say so in
 the summary). **`plan.geo.json` is the single editable source** for all of it — every
 command above reads that one file — so a later "move day 3 to Nara" is a JSON edit
-plus geocode → check → links → kml → render, not a rewrite. **One hand-off per agreed
+plus geocode → check → links → kml → plan_lint → render, not a rewrite. **A change that
+moves a night** (a stay longer, shorter, swapped or shifted) also re-reads every day's
+`overnight_base_id` and re-dates the hotel links, `base` and the booking row — a link
+left behind books the wrong nights. **One hand-off per agreed
 version**: while a change is being discussed it moves in `plan.geo.json` only; once the
 traveller agrees it, re-stamp `meta.generated`, re-render, re-run `ics` with the next
 `--sequence`, and hand the
@@ -292,6 +302,8 @@ personal data).
 - [ ] `plan.lang` matches the user's language; no untranslated source fragments.
 - [ ] Every price carries source + as-of date; every bookable line has a link that carries
       its dates and a disambiguated place; hotel rows state check-in→check-out dates.
+- [ ] With hotels in the plan, every day's `overnight_base_id` names the row that night is
+      slept in, or `"none"`.
 - [ ] `trip-<theme>.html` rendered through the Phase 0 theme; `themes/qc.py` exited 0;
       the export probe PNG or the page in a browser was looked at (none available → the
       summary says so).
