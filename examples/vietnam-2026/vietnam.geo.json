@@ -1129,16 +1129,15 @@
           "t": "21:40-23:05",
           "what": "VietJet VJ 岘港 DAD → 胡志明 SGN · 直飞 1h25",
           "kind": "hop",
-          "verify": "verified",
-          "map": false
+          "verify": "verified"
         },
         {
           "t": "23:05-00:10",
           "what": "Grab 车 新山一 T2 → 第一郡民宿 · 8 km · ~35 分 · 20-28 万₫/车(深夜加价)",
           "kind": "hop",
           "verify": "est",
-          "map": false,
-          "note": "已跨到次日 00:10。订房时务必说明「late arrival after midnight」并确认 24 小时前台。"
+          "note": "已跨到次日 00:10。订房时务必说明「late arrival after midnight」并确认 24 小时前台。",
+          "link": "https://www.google.com/maps/dir/?api=1&origin=10.818800%2C106.652000&destination=10.769000%2C106.694000&travelmode=driving"
         }
       ],
       "stops": [
@@ -1175,9 +1174,24 @@
           "lat": 16.0439,
           "lon": 108.1994,
           "mode": "drive"
+        },
+        {
+          "name": "新山一国际机场 T2",
+          "query": "Tan Son Nhat International Airport Terminal 2, Ho Chi Minh City, Vietnam",
+          "lat": 10.8188,
+          "lon": 106.652,
+          "mode": "fly"
+        },
+        {
+          "name": "第一郡民宿",
+          "query": "Bui Vien Street area, District 1, Ho Chi Minh City, Vietnam",
+          "lat": 10.769,
+          "lon": 106.694,
+          "mode": "drive"
         }
       ],
-      "sun": "天亮 05:44 · ☀ 06:07 / 🌇 17:20 · +07 · sunrise-sunset.org"
+      "sun": "天亮 05:44 · ☀ 06:08 / 🌇 17:18 · +07 · sunrise-sunset.org",
+      "sun_stop": "龙桥 · 韩江畔"
     },
     {
       "date": "2026-12-19",

@@ -728,3 +728,12 @@ on the revised text with the arrival moved to 00:40 after midnight. Ten plans, 9
 cell, and the input was tidy: it shows the text can be followed, not how often it is.
 No Gemini run this time. The eight example plans are not backfilled; each gains one
 `--strict` FAIL and keeps its default result, and every shipped page is byte-identical.
+
+The review also noticed three shipped days whose `stops` ended at the departure airport
+although the night is slept in another city (Nordic and Turkey 10-07, Vietnam 12-18:
+325, 365 and 608 km away). Nordic's header therefore showed Bergen's 18:55 sunset for an
+evening spent at Oslo airport, where it is 18:30. The arrival stops are in, the Nordic
+`sun` lines now all come from `sun --write` (they were typed from another source, 1-4
+minutes off elsewhere), and the two late landings gained a map link on their taxi row.
+Turkey and Vietnam keep the sun of the place where the daylight is spent, through
+`sun_stop`. Those three pages were re-rendered; the other shipped pages did not change.
