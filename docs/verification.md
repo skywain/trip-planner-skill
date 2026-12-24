@@ -687,3 +687,44 @@ tree as acceptance: 67 steps, every gate green, and the must-see pictures came o
 phrases of three different kinds — an overlook from a named railing, a close-up beside the
 animals at eye level, a detail of the gilded stupa shot upward at 45° — each with where to
 stand, which is the point of the change.
+
+## Where the night is slept: a question from another tool (2026-12)
+
+Issue #7 came from the maintainer of a hotel-comparison skill that imports `plan.json`:
+nothing told it which `hotels[]` row a day sleeps in. The shipped plans agreed. Matching
+by city text fails on a return visit (Turkey sleeps in Istanbul twice, in two
+districts) and on a day whose city is not where the night is spent; the template
+itself booked Kyoto to 8 October while its second day moved to Osaka, with no Osaka row.
+
+Three designs were tried on hand-backfilled copies of the nine shipped plans before any
+file here changed: the issue's own proposal (an id on the row, named by the day), a list
+of nights on the hotels row, and no new field, only the dates already in the booking
+links. All three answer a correct plan well (the links alone find 49 of 52 hotel nights,
+and name one wrong row, in the template). They differ after an edit: over 92 simulated
+changes to seven trips, with the days moved and the hotels rows forgotten, the id on the
+day stayed right 92 times and the list of nights was wrong 92 times, 49 of them with
+nothing for a lint to see. The id's own weak spot is a day rewritten in place under its
+old date: 78 of the 92 go wrong, in silence, unless the links are re-dated. So the pair
+shipped with two companions — a comparison between the days and the link dates, and an
+edit chain that re-dates the links and runs `plan_lint` before rendering — and with one
+word the proposal did not have: `"none"`, because 13 of the 67 days in those plans end
+on a train, a bus, a ship, a plane or at home, which an absent key cannot tell from a
+forgotten one.
+
+Two review rounds over the diff raised 32 findings, none of them high. The useful ones: a
+repeated id printed three FAILs, two of which told the author to re-date links that were
+right; a link whose year had not rolled over passed as "undated"; the message for a
+missing row offered `"none"` as the way to turn the gate green; and the note left a
+00:40 landing open to both readings. What stayed is listed under PLN-13 (6). On seven
+backfilled trips, 321 single mistakes written into the two keys leave one silent.
+
+Whether a model fills the keys was the open question, so it was measured: an invented
+nine-day trip (a return visit, a sleeper train, a day trip to another city, a late
+arrival, a night flight home) as three city blocks and a skeleton, with no prompt
+naming the keys. Haiku, Sonnet at low effort and Opus at low effort each assembled it and
+separately applied an agreed change that moved a night; Haiku and Sonnet did both again
+on the revised text with the arrival moved to 00:40 after midnight. Ten plans, 90 nights,
+90 right, every hotel link re-dated, `--strict` exit 0. It is one trip and one run per
+cell, and the input was tidy: it shows the text can be followed, not how often it is.
+No Gemini run this time. The eight example plans are not backfilled; each gains one
+`--strict` FAIL and keeps its default result, and every shipped page is byte-identical.

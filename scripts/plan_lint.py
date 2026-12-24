@@ -72,6 +72,15 @@ Default checks (every plan, including the pre-2026-09 examples):
     its row's `what` (the phrases are never compared); `hotels[].options[].checkout` /
     `bag_hold` are non-empty strings (WARN: checkout without HH:MM); `refundable` on a
     checklist or legs row is true or false
+  - (2026-12) where the night is slept, only where the keys are present: `hotels[].id` a
+    non-empty string, unique, not "none"; `days[].overnight_base_id` one of those ids or
+    "none". Once a day carries the key, WARN: a day without it (hotels[] has a row); a
+    night the days sleep in a row that none of its dated links books (FAIL under
+    --strict), or that one of them misses; a night a link books that the days do not
+    sleep there; a row no day sleeps in. A dated link states checkin + checkout (also
+    check_in, chkin, checkinDate) or checkin + los, as YYYY-MM-DD or YYYY/MM/DD; a link
+    dated any other way counts as undated, and a row with no dated link, or named by a
+    day whose own date is not YYYY-MM-DD, is not compared
 --strict adds the 2026-09 contract (new plans; the older examples predate it):
   - brief keys in canonical order and the required cards present (visa · emergency ·
     safety · health · holidays · weather · money · connectivity · insurance)
@@ -84,6 +93,8 @@ Default checks (every plan, including the pre-2026-09 examples):
   - every day has at least one stop (airports on move days) and a `sun` that is the
     canonical `route_tools.py sun --write` string — a stop-less day is skipped by `sun`
     and a hand-written or "待计算" value is what ends up in the page
+  - (2026-12) once hotels[] has a row, every day carries `overnight_base_id`, the last
+    day included ("none" = no hotel that night: train, bus, flight, cabin, home)
   - (2026-10) a trip of seven days or more carries an on-trip re-audit row (D+N in the
     row's item, an ISO date in its deadline)
   - (2026-10, round 2) the hours window: from --asof (default meta.generated; neither
@@ -122,6 +133,9 @@ ADVISORY = re.compile(r"^\s*(advisory|警示|旅行警示)\s*[:\uff1a]", re.I)
 LADDER = ["T-14", "T-7", "T-3", "T-1"]
 ON_TRIP = re.compile(r"(?<![A-Za-z0-9])D\+\d+")
 ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+STAY_PARAM = re.compile(r"[?&;#](ch(?:ec)?k[_-]?in|ch(?:ec)?k[_-]?out|los)(?:date)?=((?:\d|-|/|%2F)+)", re.I)
+STAY_DATE = re.compile(r"20\d{2}-\d{2}-\d{2}")
+NO_ROW = "none"         # days[].overnight_base_id: a night with no hotel
 PENDING_SEP = re.compile(r"^\s*[·・•\-—–:\uff1a]\s*")
 REVIEW = re.compile(r"independent review\s*[:\uff1a]|独立复核\s*[:\uff1a]", re.I)
 SUN_OK = re.compile(r"^(?:天亮|dawn) \d{2}:\d{2} · ☀ \d{2}:\d{2} / 🌇 \d{2}:\d{2} · \S+ · sunrise-sunset\.org$")
@@ -333,6 +347,116 @@ def check_decision_points(i, d):
         fail("{}: two decision points share what {!r} — ics derives the UID from the day + "
              "what, so one calendar event would replace the other; word them apart "
              "('decide: …' / 'confirm at breakfast: …')".format(where, dup[0]))
+
+
+def booked_nights(row):
+    """[(option name, nights)] for each of the row's links that states a stay: check-in +
+    check-out, or check-in + los (Agoda). Dates that make no stay (a year not rolled
+    over, a 31 November) book no night; a link that states none is not in the list."""
+    out = []
+    for o in row.get("options") if isinstance(row.get("options"), list) else []:
+        if not isinstance(o, dict):
+            continue
+        q = {}
+        for k, v in STAY_PARAM.findall(str(o.get("link") or "")):
+            q[re.sub(r"^ch(?:ec)?k[_-]?", "", k.lower())] = re.sub(r"/|%2F", "-", v, flags=re.I)
+        if not (STAY_DATE.fullmatch(q.get("in", "")) and (
+                STAY_DATE.fullmatch(q.get("out", "")) or re.fullmatch(r"\d{1,3}", q.get("los", "")))):
+            continue
+        first, last = iso_date(q["in"]), iso_date(q.get("out"))
+        n = (last - first).days if first and last else int(q["los"]) if first and "out" not in q else 0
+        out.append((str(o.get("name", ""))[:40],
+                    {first + _dt.timedelta(days=k) for k in range(min(n, 366))}))
+    return out
+
+
+def check_overnight(hotels, days, strict):
+    """`hotels[].id` + `days[].overnight_base_id` (output-template.md §Top-level plan
+    skeleton): the row slept in on the night that starts on the day's date."""
+    ids, reported = {}, set()                   # id -> row index; rows whose id already failed
+    taken = {h["id"] for h in hotels if isinstance(h, dict) and is_text(h.get("id"))}
+    for i, h in enumerate(hotels):
+        if not isinstance(h, dict) or "id" not in h:
+            continue
+        v = h["id"]
+        if not is_text(v) or v.strip().lower() == NO_ROW:
+            fail("hotels[{}].id is {!r} — a short slug naming the stay (\"kyoto\", \"istanbul-2\"); "
+                 "\"none\" is reserved (never null)".format(i, v))
+            reported.add(i)
+        elif v in ids:
+            n = 2
+            while "{}-{}".format(v, n) in taken:
+                n += 1
+            taken.add("{}-{}".format(v, n))
+            fail("hotels[{}].id {!r} is already another row's id — a day naming it would sleep in "
+                 "two places; a return visit gets its own (\"{}-{}\")".format(i, v, v, n))
+            reported |= {i, ids[v]}
+        else:
+            ids[v] = i
+    slept, gaps, unknown, carried = {}, {}, {}, False
+    cards, undated = set(), set()               # the days' dates; ids named by a day with none
+    for i, d in enumerate(days, 1):
+        if not isinstance(d, dict):
+            continue
+        night = iso_date(str(d.get("date"))[:10])
+        label = str(d.get("date") or "day {}".format(i))
+        cards.add(night)
+        if "overnight_base_id" not in d:
+            gaps[label] = night
+            continue
+        carried, v = True, d["overnight_base_id"]
+        if not (isinstance(v, str) and (v == NO_ROW or v in ids)):
+            unknown.setdefault(repr(v)[:60], {})[label] = night
+        elif night:
+            slept.setdefault(v, set()).add(night)
+        else:
+            undated.add(v)
+    for v, at in unknown.items():               # a failed row id explains the days that name it
+        (warn if reported else fail)("overnight_base_id is {} on {} — not a hotels[].id ({}). If the stay's row is missing or "
+             "has no id, add it; \"none\" is only for a night with no hotel: a night train, bus or "
+             "flight, a cruise cabin, home (never null)".format(
+                 v, ", ".join(at), ", ".join(map(repr, sorted(ids))) or "no row carries one"))
+    if gaps and hotels and (carried or strict):
+        (fail if strict else warn)(
+            "no overnight_base_id on {} — each day names the hotels[].id slept in on the night that "
+            "starts on it, or \"none\" (a night train, bus or flight, a cruise cabin, home); a hotel "
+            "night whose row is missing gets the row (output-template.md §Top-level plan skeleton)"
+            .format(", ".join(gaps)))
+    if not carried:
+        return
+    linked = set().union(*slept.values()) if slept else set()
+    unread = {n for at in [gaps] + list(unknown.values()) for n in at.values()}
+    show = lambda nights: ", ".join(map(str, sorted(nights)))
+    for i, h in enumerate(hotels):
+        if not isinstance(h, dict) or i in reported or h.get("id") in undated:
+            continue
+        where = "hotels[{}] {!r}".format(i, str(h.get("base", ""))[:40])
+        here, links = slept.get(h.get("id"), set()), booked_nights(h)
+        booked = set().union(*(n for _, n in links))
+        if links and here - booked:
+            (fail if strict else warn)(
+                "{}: the days sleep here on {} but no dated link of the row books that night — if the "
+                "day is right, re-date the links and `base` (a second stay gets its own row; a night "
+                "booked elsewhere gets its check-in and check-out on that link); if not, fix its "
+                "overnight_base_id".format(where, show(here - booked)))
+        else:
+            for name, nights in links:
+                if here - nights:
+                    warn("{}: the link of {!r} does not book {}, a night the days sleep here — a "
+                         "stale link, or two stays in one row".format(where, name, show(here - nights)))
+        extra = booked - here - unread
+        extra = extra if here else extra & linked
+        no_id = "" if "id" in h else " — the row has no id, so no day can name it"
+        if extra & cards:
+            warn("{}: a link books {}, which the days do not sleep here{}".format(
+                where, show(extra), no_id or " — a stale link, a wrong overnight_base_id, or "
+                "a room kept on purpose (a cruise mid-stay): then say so in `base`"))
+        elif extra:
+            warn("{}: a link books {}, a date no day card has — right for a landing after midnight "
+                 "before the first card, or a date-line crossing (give that date its card); "
+                 "otherwise a stale link".format(where, show(extra)))
+        if not extra and not here and not unread:
+            warn("{}: no day sleeps here{}".format(where, no_id))
 
 
 def check_stops(i, d):
@@ -744,6 +868,9 @@ def main():
                 elif key == "checkout" and not CLOCK.search(v):
                     warn("{}: checkout carries no HH:MM ({!r}) — read the time off the property's "
                          "own page, never the 12:00 in your head".format(ow, v[:40]))
+
+    # ---- where each night is slept: days[].overnight_base_id ↔ hotels[].id ----
+    check_overnight(hotels, days if isinstance(days, list) else [], args.strict)
 
     # ---- the independent review's trigger set (docstring): self-drive · tour · refundable ----
     nonref = []

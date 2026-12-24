@@ -31,8 +31,8 @@ to crash on it, and `legs` still prints every cell blank).
  "checklist": [{"item", "deadline", "price", "link", "link_text", "note", "refundable"}],
  "legs":      [{"type", "date", "carrier", "from", "to", "dep", "arr", "price", "bags",
                 "link", "note", "backup", "refundable"}],
- "days": [{"date", "city", "label", "sun", "sun_stop", "day_map", "ribbon", "rain_alt",
-           "late_cut", "walking_km", "travel_day", "tz",
+ "days": [{"date", "city", "overnight_base_id", "label", "sun", "sun_stop", "day_map",
+           "ribbon", "rain_alt", "late_cut", "walking_km", "travel_day", "tz",
            "decision_points": [{"t", "what", "check", "if_no", "by", "src", "date"}],
            "timeline": [{"t", "what", "kind", "price", "note", "tag", "verify",
                          "link", "map", "tour", "sub_map", "hours",
@@ -40,7 +40,8 @@ to crash on it, and `legs` still prints every cell blank).
                                         "walk_min", "must", "confirmed", "link"}]}],
            "hop_links": ["url", ...],           // written by links --write when parked
            "stops": [{"name", "query", "lat", "lon", "mode", "driver"}]}],
- "hotels": [{"base", "area", "why", "options": [{"name", "band", "link", "checkout", "bag_hold"}]}],
+ "hotels": [{"id", "base", "area", "why",
+             "options": [{"name", "band", "link", "checkout", "bag_hold"}]}],
  "budget": [{"cat", "per_person", "total", "note"}],   // a LIST of rows, not {rows:[]}
  "brief":  {"visa", "emergency", "safety", "health", "holidays", "weather", "money",
             "connectivity", "insurance", "baggage"},   // in this order — §Brief templates;
@@ -78,6 +79,22 @@ to crash on it, and `legs` still prints every cell blank).
   clause: phase-6-assemble.md §Independent review. `plan_lint.py` checks the shape
   and the clause agreement wherever the key is present, and under `--strict`
   requires both whenever the trigger set in its docstring holds.
+- `hotels[].id` + `days[].overnight_base_id` — which row the traveller sleeps in on the
+  night that **starts** on that day's date, so a day leaves from the previous day's id
+  and returns to its own. `id`: a short slug, unique in the plan, kept when the base
+  text or the dates change; one row = one place and one stay, so a return visit is its
+  own row (`istanbul`, `istanbul-2`). `overnight_base_id`: one of those ids, or `"none"`
+  for a night with no hotel. Decide by the bed, not by the city: a moving day names the
+  hotel it ends in; a hotel reached and slept in after midnight (a 00:40 landing) is
+  still the day before's; a night spent on a train, bus, flight or ship, or at home, is
+  `"none"` even when the card's city is where it arrives; a crossing that lands on a later
+  date is `"none"` on the departure date, and the landing date gets its own card. A hotel
+  night whose row is missing is not `"none"` — add the row. The assembler writes both once `hotels` has a
+  row (phase-6-assemble.md §Assembly order), never a city agent. Absent = not stated (an
+  older plan, or lodging out of scope), never null. `plan_lint.py` fails an id that is
+  empty, repeated or `"none"` and a day whose value is neither `"none"` nor a row's id,
+  compares each row's nights with the dates in its links, and under `--strict` requires
+  the key on every day once `hotels` has a row.
 - `hotels[].options[].checkout` / `bag_hold` (optional, per property — the base row
   is a shortlist): one string each, naming its source — `"11:00 · property FAQ · as of
   2026-10"`, `"held at the desk until 18:00 · ask at check-in"` (not `bags`: that is
@@ -98,7 +115,7 @@ to crash on it, and `legs` still prints every cell blank).
 - Field-level meaning of the `days[]` object (timeline `kind`/`tag`/`verify`,
   `map:false`, `stops` ↔ hop rows, `sub_stops`/`tour`, `hours`, `decision_points`,
   `driver`) is in §city-block right below — the day objects are byte-identical in
-  both places.
+  both places, except `overnight_base_id`, which only the assembler adds.
 
 ### §Brief templates — canonical order, required keys, and the fixed-line cards
 
@@ -380,7 +397,7 @@ follow `scripts/render_plan.py`'s schema field-for-field.
    ]}
  ],
  "hotels": [
-  {"base": "Kyoto 3 晚", "area": "四条乌丸", "why": "…",
+  {"base": "京都 3 晚 (10-05 → 10-08)", "area": "四条乌丸", "why": "…",
    "options": [{"name": "…", "band": "…", "link": "…deep link with dates…"}]}
  ],
  "tour_options": [
@@ -409,6 +426,8 @@ Field discipline (the merge breaks without it):
 - `sun` is filled by the assembler's `sun --write`, not by you; if the day's sunrise
   anchor is at its first stop on a moving day, add `"sun_stop": "<that stop's name>"`
   so the assembler's run keys the day there.
+- `hotels[].id` and `days[].overnight_base_id` are the assembler's too: leave both out (a
+  moving day's night belongs to the next city's row, and two agents can pick one id).
 - `timeline` rows: every row carries a `t` (a clock, a range, or the departure-day
   T-formula) and a `kind` = anchor|hop|meal|free — `plan_lint.py` fails a `kind`
   outside that list, and under `--strict` a row with no `t` or no `kind` (a stop list copied into the timeline is
@@ -537,7 +556,8 @@ route sketch per day — is an **extra**, not the deliverable: render it when th
 for a printable or plain version, or as the last resort if the theme renderer still fails
 after one honest fix attempt (then say which it is in the summary). `plan.geo.json` is
 the single editable source for both, so a later change is a JSON edit plus
-geocode → check → links → kml → render, never a rewrite; there is no separate Markdown
+geocode → check → links → kml → plan_lint → render (a moved night: phase-6-assemble.md
+§Deliver), never a rewrite; there is no separate Markdown
 copy to keep in sync.
 
 Both pages present the same material in the same order:
@@ -629,8 +649,8 @@ them toward this one.
   never convert timezones — the mis-bookings are human, so pre-chew the two
   classics wherever the plan contains them, on the checklist row itself and not
   only in prose: a past-midnight arrival still sleeps the PREVIOUS calendar night
-  (book the landing date + a "late arrival" note, never the clock date the guest
-  walks in on); a date-line crossing books the ARRIVAL-local calendar date, not
+  (check in on the day before the date the guest walks in on + a "late arrival"
+  note); a date-line crossing books the ARRIVAL-local calendar date, not
   the departure date.
 - **A non-refundable booking is flagged, not described**: `"refundable": false` on its
   checklist row (and on a non-refundable fare's `legs[]` row — phase-3-legs.md §Record

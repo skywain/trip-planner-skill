@@ -46,13 +46,14 @@
    "deadline": "T-1 · PLACEHOLDER date", "note": "PLACEHOLDER — eSIM provider · cash figure from brief.money · cards to unblock"}
  ],
  "legs": [
-  {"type": "international flight", "date": "2026-10-05", "carrier": "PLACEHOLDER",
+  {"type": "international flight", "date": "2026-10-07", "carrier": "PLACEHOLDER",
    "from": "AAA", "to": "BBB", "dep": "18:20", "arr": "next day 13:40",
    "price": "PLACEHOLDER", "bags": "23 kg included",
    "link": "https://www.google.com/travel/flights", "backup": "second-best option"}
  ],
  "days": [
-  {"date": "2026-10-05", "tz": "Asia/Tokyo", "city": "Kyoto", "label": "East Kyoto",
+  {"date": "2026-10-05", "tz": "Asia/Tokyo", "city": "Kyoto",
+   "overnight_base_id": "kyoto", "label": "East Kyoto",
    "sun": "天亮 05:28 · ☀ 05:53 / 🌇 17:38 · JST · sunrise-sunset.org",
    "walking_km": {"total": 5.4,
                   "how": "on foot 1.7 ×1.3 + 散步 1.5 + 馆内 ~1.7"},
@@ -99,7 +100,8 @@
     {"name": "Anchor 3", "lat": 35.0269, "lon": 135.7984, "mode": "transit"},
     {"name": "stroll midpoint", "lat": 35.0227, "lon": 135.7949}
    ]},
-  {"date": "2026-10-06", "city": "Kyoto → Osaka", "label": "移动日",
+  {"date": "2026-10-06", "city": "Kyoto → Osaka",
+   "overnight_base_id": "osaka", "label": "移动日",
    "travel_day": true,
    "late_cut": "bags not stored → drop the single anchor",
    "timeline": [
@@ -116,13 +118,19 @@
    "stops": []}
  ],
  "hotels": [
-  {"base": "Kyoto 3 nights", "area": "neighborhood name",
+  {"id": "kyoto", "base": "Kyoto · 1 night (2026-10-05 → 10-06)", "area": "neighborhood name",
    "why": "on the line you actually use · safe after dark · flat pavement for luggage",
    "options": [
     {"name": "Property 1", "band": "PLACEHOLDER/night",
-     "link": "https://www.booking.com/searchresults.html?ss=Kyoto&checkin=2026-10-05&checkout=2026-10-08",
+     "link": "https://www.booking.com/searchresults.html?ss=Kyoto&checkin=2026-10-05&checkout=2026-10-06",
      "checkout": "11:00 · property FAQ · as of 2026-08",
      "bag_hold": "held at the desk until 18:00 · ask at check-in"}
+   ]},
+  {"id": "osaka", "base": "Osaka · 1 night (2026-10-06 → 10-07)", "area": "neighborhood name",
+   "why": "one row per stay — a return visit to Kyoto would be its own row, id kyoto-2",
+   "options": [
+    {"name": "Property 2", "band": "PLACEHOLDER/night",
+     "link": "https://www.booking.com/searchresults.html?ss=Osaka&checkin=2026-10-06&checkout=2026-10-07"}
    ]}
  ],
  "budget": [

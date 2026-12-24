@@ -22,7 +22,7 @@ Schema (all keys optional except days[].date):
  "checklist": [{"item","deadline","price","link","link_text","note","refundable"}],
  "legs":      [{"type","date","carrier","from","to","dep","arr","price","bags",
                 "link","note","backup","refundable"}],
- "days": [{"date","city","label","sun","day_map","ribbon","rain_alt","late_cut",
+ "days": [{"date","city","overnight_base_id","label","sun","day_map","ribbon","rain_alt","late_cut",
            "decision_points",
            // HONEST total: on-foot ×1.3 + strolls + in-venue. Either a number or
            // {"total": 7.5, "how": "on foot 2.1×1.3 + in-station 0.8 + in-venue 4.0"}
@@ -42,7 +42,7 @@ Schema (all keys optional except days[].date):
                                            // a hop-by-hop maps row under the day card
            "stops": [{"name","query","lat","lon","mode","driver"}]}],   // mirrors the
                                                         // timeline's places, in visit order
- "hotels": [{"base","area","why","options":[{"name","band","link","checkout","bag_hold"}]}],
+ "hotels": [{"id","base","area","why","options":[{"name","band","link","checkout","bag_hold"}]}],
  "budget": [{"cat","per_person","total","note"}],
  "brief":  {"visa","emergency","safety","health","holidays","weather","money",
             "connectivity","insurance","baggage", ...},   # canonical order: output-template §Brief templates
